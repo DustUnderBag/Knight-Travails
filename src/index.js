@@ -18,6 +18,13 @@ class ChessBoard {
   }
 }
 
+class Coordinate {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+}
+
 const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side.
 
 /*
