@@ -23,9 +23,33 @@ class Coordinate {
     this.x = x;
     this.y = y;
   }
+  get pos() {
+    //get position in form of an array.
+    return [this.x, this.y];
+  }
+}
+
+class Knight {
+  //Requires coordinate instances only.
+  constructor(from, to) {
+    try {
+      if (Object.getPrototypeOf(from) !== Coordinate.prototype) {
+        throw new TypeError("Accepts only Coordinate instances!");
+      }
+      this.from = from;
+      this.to = to;
+      console.log(`Knight moves from (${this.from.pos}) to (${this.to.pos})`);
+    } catch (e) {
+      console.error(e);
+    }
+  }
 }
 
 const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side.
+
+const from = new Coordinate(0, 0);
+const to = new Coordinate(3, 3);
+const knight = new Knight(from, to);
 
 /*
 Rules
