@@ -31,10 +31,17 @@ class Vertex {
 
 class Knight {
   //Requires Vertex instances only.
-  constructor(from, to) {
+  constructor(from, to, chessBoard) {
     try {
-      if (Object.getPrototypeOf(from) !== Vertex.prototype) {
+      if (
+        Object.getPrototypeOf(from) !== Vertex.prototype ||
+        Object.getPrototypeOf(to) !== Vertex.prototype
+      ) {
         throw new TypeError("Accepts only Vertex instances!");
+      }
+
+      if (Object.getPrototypeOf(chessBoard) !== ChessBoard.prototype) {
+        throw new TypeError("Must provide a ChessBoard object!");
       }
 
       //Original position
@@ -42,6 +49,9 @@ class Knight {
 
       //Target position
       this.to = to;
+
+      //Store ChessBoard object to know the limits of the board.
+      this.chessBoard = chessBoard;
 
       console.log(`Knight:from (${this.from.pos}) to (${this.to.pos})`);
     } catch (e) {
@@ -93,7 +103,7 @@ const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side
 
 const from = new Vertex(0, 0);
 const to = new Vertex(3, 3);
-const knight = new Knight(from, to);
+const knight = new Knight(from, to, chessBoard);
 console.log(knight.moves(knight.from));
 
 /*
