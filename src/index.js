@@ -3,7 +3,7 @@ class ChessBoard {
     this.size = size;
     this.matrix = ChessBoard.makeAdjMatrix(size);
     console.log("Board size: ", this.size);
-    console.log("Board matrix: ", this.matrix);
+    //console.log("Board matrix: ", this.matrix);
   }
 
   static makeAdjMatrix(size) {
@@ -18,7 +18,7 @@ class ChessBoard {
   }
 }
 
-class Coordinate {
+class Vertex {
   constructor(x, y) {
     this.x = x;
     this.y = y;
@@ -30,26 +30,71 @@ class Coordinate {
 }
 
 class Knight {
-  //Requires coordinate instances only.
+  //Requires Vertex instances only.
   constructor(from, to) {
     try {
-      if (Object.getPrototypeOf(from) !== Coordinate.prototype) {
-        throw new TypeError("Accepts only Coordinate instances!");
+      if (Object.getPrototypeOf(from) !== Vertex.prototype) {
+        throw new TypeError("Accepts only Vertex instances!");
       }
+
+      //Original position
       this.from = from;
+
+      //Target position
       this.to = to;
-      console.log(`Knight moves from (${this.from.pos}) to (${this.to.pos})`);
+
+      console.log(`Knight:from (${this.from.pos}) to (${this.to.pos})`);
     } catch (e) {
       console.error(e);
     }
+  }
+
+  //Receives at, returns list of possible next positions.
+  moves(at) {
+    const up = this.#up(at);
+    const down = this.#down(at);
+    const left = this.#left(at);
+    const right = this.#right(at);
+
+    return [].concat(up, down, left, right);
+  }
+
+  #up(at) {
+    const left = new Vertex(at.x - 1, at.y + 2);
+    const right = new Vertex(at.x + 1, at.y + 2);
+    console.log(left);
+
+    return [left, right];
+  }
+
+  #down(at) {
+    const left = new Vertex(at.x - 1, at.y - 2);
+    const right = new Vertex(at.x + 1, at.y - 2);
+
+    return [left, right];
+  }
+
+  #left(at) {
+    const up = new Vertex(at.x - 2, at.y + 1);
+    const down = new Vertex(at.x - 2, at.y - 1);
+
+    return [up, down];
+  }
+
+  #right(at) {
+    const up = new Vertex(at.x + 2, at.y + 1);
+    const down = new Vertex(at.x + 2, at.y - 1);
+
+    return [up, down];
   }
 }
 
 const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side.
 
-const from = new Coordinate(0, 0);
-const to = new Coordinate(3, 3);
+const from = new Vertex(0, 0);
+const to = new Vertex(3, 3);
 const knight = new Knight(from, to);
+console.log(knight.moves(knight.from));
 
 /*
 Rules
