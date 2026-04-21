@@ -61,10 +61,10 @@ class Knight {
     const right = this.#right(at);
     let positions = [].concat(up, down, left, right);
 
-    return positions.filter((pos) => this.isWithinBoard(pos));
+    return positions.filter(this.#isWithinBoard.bind(this));
   }
 
-  isWithinBoard(pos) {
+  #isWithinBoard(pos) {
     if (pos.x < 0 || pos.y < 0) return false;
     if (pos.x >= this.boardSize || pos.y >= this.boardSize) return false;
 
