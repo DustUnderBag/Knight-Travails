@@ -2,8 +2,6 @@ class ChessBoard {
   constructor(size) {
     this.size = size;
     this.matrix = ChessBoard.makeAdjMatrix(size);
-    console.log("Board size: ", this.size);
-    //console.log("Board matrix: ", this.matrix);
   }
 
   static makeAdjMatrix(size) {
@@ -23,6 +21,7 @@ class Vertex {
     this.x = x;
     this.y = y;
   }
+
   get pos() {
     //get position in form of an array.
     return [this.x, this.y];
@@ -31,17 +30,13 @@ class Vertex {
 
 class Knight {
   //Requires Vertex instances only.
-  constructor(from, to, chessBoard) {
+  constructor(from, to, boardSize) {
     try {
       if (
         Object.getPrototypeOf(from) !== Vertex.prototype ||
         Object.getPrototypeOf(to) !== Vertex.prototype
       ) {
         throw new TypeError("Accepts only Vertex instances!");
-      }
-
-      if (Object.getPrototypeOf(chessBoard) !== ChessBoard.prototype) {
-        throw new TypeError("Must provide a ChessBoard object!");
       }
 
       //Original position
@@ -51,9 +46,7 @@ class Knight {
       this.to = to;
 
       //Store ChessBoard object to know the limits of the board.
-      this.chessBoard = chessBoard;
-
-      console.log(`Knight:from (${this.from.pos}) to (${this.to.pos})`);
+      this.boardSize = boardSize;
     } catch (e) {
       console.error(e);
     }
@@ -61,18 +54,26 @@ class Knight {
 
   //Receives at, returns list of possible next positions.
   moves(at) {
+    //console.log(this);
     const up = this.#up(at);
     const down = this.#down(at);
     const left = this.#left(at);
     const right = this.#right(at);
+    let positions = [].concat(up, down, left, right);
 
-    return [].concat(up, down, left, right);
+    return positions.filter((pos) => this.isWithinBoard(pos));
+  }
+
+  isWithinBoard(pos) {
+    if (pos.x < 0 || pos.y < 0) return false;
+    if (pos.x >= this.boardSize || pos.y >= this.boardSize) return false;
+
+    return true;
   }
 
   #up(at) {
     const left = new Vertex(at.x - 1, at.y + 2);
     const right = new Vertex(at.x + 1, at.y + 2);
-    console.log(left);
 
     return [left, right];
   }
@@ -100,10 +101,10 @@ class Knight {
 }
 
 const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side.
-
 const from = new Vertex(0, 0);
 const to = new Vertex(3, 3);
-const knight = new Knight(from, to, chessBoard);
+const knight = new Knight(from, to, chessBoard.size);
+
 console.log(knight.moves(knight.from));
 
 /*
