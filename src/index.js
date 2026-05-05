@@ -1,25 +1,11 @@
-class ChessBoard {
-  constructor(size) {
-    this.size = size;
-    this.matrix = ChessBoard.makeAdjMatrix(size);
-  }
-
-  static makeAdjMatrix(size) {
-    const matrix = [];
-    for (let j = 0; j < size; j++) {
-      matrix[j] = [];
-      for (let i = 0; i < size; i++) {
-        matrix[j].push(0);
-      }
-    }
-    return matrix;
-  }
-}
-
 class Vertex {
-  constructor(x, y) {
+  constructor(x, y, index) {
     this.x = x;
     this.y = y;
+  }
+
+  get name() {
+    return `[${this.x}, ${this.y}]`;
   }
 
   get pos() {
@@ -28,84 +14,153 @@ class Vertex {
   }
 }
 
+class AdjacencyList {
+  //Adds new list ONLY if the list isn't already here.
+  #addList(pos) {
+    //Don't add this position as list if it already exists.
+    if (this.hasList(pos)) return;
+
+    const name = pos.name;
+    this[name] = [];
+  }
+
+  connect(pos, nextPositions) {
+    this.#addList(pos);
+    const listName = pos.name;
+    this[listName] = this[listName].concat(nextPositions);
+  }
+
+  hasList(pos) {
+    const name = pos.name;
+    return name in this;
+  }
+}
+
 class Knight {
-  //Requires Vertex instances only.
-  constructor(from, to, boardSize) {
-    try {
-      if (
-        Object.getPrototypeOf(from) !== Vertex.prototype ||
-        Object.getPrototypeOf(to) !== Vertex.prototype
-      ) {
-        throw new TypeError("Accepts only Vertex instances!");
-      }
-
-      //Original position
-      this.from = from;
-
-      //Target position
-      this.to = to;
-
-      //Store ChessBoard object to know the limits of the board.
-      this.boardSize = boardSize;
-    } catch (e) {
-      console.error(e);
-    }
+  constructor() {
+    this.adjacencyList = new AdjacencyList();
   }
 
   //Receives at, returns list of possible next positions.
-  moves(at) {
+  moves(from) {
     //console.log(this);
-    const up = this.#up(at);
-    const down = this.#down(at);
-    const left = this.#left(at);
-    const right = this.#right(at);
-    let positions = [].concat(up, down, left, right);
+    const up = this.#up(from);
+    const down = this.#down(from);
+    const left = this.#left(from);
+    const right = this.#right(from);
 
-    return positions.filter(this.#isWithinBoard.bind(this));
+    //Combine all positions as one array.
+    let nextPositions = [].concat(up, down, left, right);
+
+    //Exclude out of range positions.
+    nextPositions = nextPositions.filter(this.#isWithinBoard.bind(this));
+
+    this.updateAdjacencyList(from, nextPositions);
+    return nextPositions;
+  }
+
+  updateAdjacencyList(from, nextPositions) {
+    //Record adjacency to the adjacency list.
+    this.adjacencyList.connect(from, nextPositions);
+  }
+
+  isVisited(pos) {
+    return this.adjacencyList.hasList(pos);
   }
 
   #isWithinBoard(pos) {
+    const boardSize = 4;
     if (pos.x < 0 || pos.y < 0) return false;
-    if (pos.x >= this.boardSize || pos.y >= this.boardSize) return false;
+    if (pos.x >= boardSize || pos.y >= boardSize) return false;
 
     return true;
   }
 
-  #up(at) {
-    const left = new Vertex(at.x - 1, at.y + 2);
-    const right = new Vertex(at.x + 1, at.y + 2);
+  #up(from) {
+    return [new Vertex(from.x, from.y + 1)];
+  }
+
+  #down(from) {
+    return [new Vertex(from.x, from.y - 1)];
+  }
+
+  #left(from) {
+    return [new Vertex(from.x - 1, from.y)];
+  }
+
+  #right(from) {
+    return [new Vertex(from.x + 1, from.y)];
+  }
+
+  /*
+  #up(from) {
+    const left = new Vertex(from.x - 1, from.y + 2);
+    const right = new Vertex(from.x + 1, from.y + 2);
 
     return [left, right];
   }
 
-  #down(at) {
-    const left = new Vertex(at.x - 1, at.y - 2);
-    const right = new Vertex(at.x + 1, at.y - 2);
+  #down(from) {
+    const left = new Vertex(from.x - 1, from.y - 2);
+    const right = new Vertex(from.x + 1, from.y - 2);
 
     return [left, right];
   }
 
-  #left(at) {
-    const up = new Vertex(at.x - 2, at.y + 1);
-    const down = new Vertex(at.x - 2, at.y - 1);
+  #left(from) {
+    const up = new Vertex(from.x - 2, from.y + 1);
+    const down = new Vertex(from.x - 2, from.y - 1);
 
     return [up, down];
   }
 
-  #right(at) {
-    const up = new Vertex(at.x + 2, at.y + 1);
-    const down = new Vertex(at.x + 2, at.y - 1);
+  #right(from) {
+    const up = new Vertex(from.x + 2, from.y + 1);
+    const down = new Vertex(from.x + 2, from.y - 1);
 
     return [up, down];
   }
+  */
 }
 
-const chessBoard = new ChessBoard(8); //from 0 to 7, totaling 8 squares per side.
-const from = new Vertex(0, 0);
-const to = new Vertex(3, 3);
-const knight = new Knight(from, to, chessBoard.size);
+function knightMoves(start, end) {
+  const knight = new Knight();
 
-console.log(knight.moves(knight.from));
+  //queue of positions for knight to visit and explore reachable paths.
+  let queue = [start];
+  let visit;
+  let nextSteps;
+
+  let loopCount = 0;
+  while (queue.length !== 0) {
+    //console.log("loopCount: ", loopCount, queue);
+    //position to visit, then remove it from the queue.
+    visit = queue.shift();
+
+    //Won't revisit positions the knight already visited.
+    if (knight.isVisited(visit)) continue;
+
+    console.log(loopCount);
+
+    //Find next possible positions.
+    nextSteps = knight.moves(visit);
+
+    //Push positions to visit later into queue.
+    queue = queue.concat(nextSteps);
+
+    loopCount++;
+  }
+
+  console.log(knight.adjacencyList);
+}
+
+const start = new Vertex(0, 0);
+const end = new Vertex(3, 3);
+
+const shortestPath = knightMoves(start, end);
+console.log(shortestPath);
+
+//console.log(knight.adjacencyList);
 
 /*
 Rules
