@@ -1,11 +1,6 @@
 class Vertex {
-  constructor(x, y, index) {
-    this.x = x;
-    this.y = y;
-  }
-
-  get toString() {
-    return `[${this.x}, ${this.y}]`;
+  static toString(array) {
+    return `[${array[0]}, ${array[1]}]`;
   }
 
   get pos() {
@@ -19,9 +14,8 @@ class Vertex {
     string = string.replace("]", "");
     string = string.split(", ");
 
-    const [x, y] = string;
-
-    return new Vertex(parseInt(x), parseInt(y));
+    const vertex = string.map((item) => parseInt(item));
+    return vertex;
   }
 }
 
@@ -31,18 +25,18 @@ class AdjacencyList {
     //Don't add this position as list if it already exists.
     if (this.hasList(pos)) return;
 
-    const name = pos.toString;
+    const name = Vertex.toString(pos);
     this[name] = [];
   }
 
   connect(pos, nextPositions) {
     this.#addList(pos);
-    const listName = pos.toString;
+    const listName = Vertex.toString(pos);
     this[listName] = this[listName].concat(nextPositions);
   }
 
   hasList(pos) {
-    const name = pos.toString;
+    const name = Vertex.toString(pos);
     return name in this;
   }
 }
@@ -54,7 +48,6 @@ class Knight {
 
   //Receives at, returns list of possible next positions.
   moves(from) {
-    //console.log(this);
     const up = this.#up(from);
     const down = this.#down(from);
     const left = this.#left(from);
@@ -64,7 +57,7 @@ class Knight {
     let nextPositions = [].concat(up, down, left, right);
 
     //Exclude out of range positions.
-    nextPositions = nextPositions.filter(this.#isWithinBoard.bind(this));
+    nextPositions = nextPositions.filter(this.#isWithinBoard);
 
     this.updateAdjacencyList(from, nextPositions);
     return nextPositions;
@@ -81,7 +74,8 @@ class Knight {
 
   //recursively path tracing from end to start.
   tracePathToStart(path, start) {
-    if (path[0].toString === start.toString) return path;
+    console.log("Path tracing: ", path);
+    if (Vertex.toString(path[0]) === Vertex.toString(start)) return path;
 
     const currPos = path[0];
 
@@ -89,10 +83,10 @@ class Knight {
 
     for (let list in lists) {
       //Stringify vertices for easier searching.
-      const stringifiedSteps = lists[list].map((pos) => pos.toString);
+      const stringifiedSteps = lists[list].map((pos) => Vertex.toString(pos));
 
       //Find the parent vertex which links to current position.
-      if (stringifiedSteps.includes(currPos.toString)) {
+      if (stringifiedSteps.includes(Vertex.toString(currPos))) {
         let vert = Vertex.stringToVertex(list);
         //console.log(currPos.toString, "'s parents are ", vert);
         path = [vert].concat(path);
@@ -103,54 +97,54 @@ class Knight {
 
   #isWithinBoard(pos) {
     const boardSize = 8;
-    if (pos.x < 0 || pos.y < 0) return false;
-    if (pos.x >= boardSize || pos.y >= boardSize) return false;
+    if (pos[0] < 0 || pos[1] < 0) return false;
+    if (pos[0] >= boardSize || pos[1] >= boardSize) return false;
 
     return true;
   }
 
   /*
   #up(from) {
-    return [new Vertex(from.x, from.y + 1)];
+    return [[from[0], from[1] + 1]];
   }
 
   #down(from) {
-    return [new Vertex(from.x, from.y - 1)];
+    return [[from[0], from[1] - 1]];
   }
 
   #left(from) {
-    return [new Vertex(from.x - 1, from.y)];
+    return [[from[0] - 1, from[1]]];
   }
 
   #right(from) {
-    return [new Vertex(from.x + 1, from.y)];
+    return [[from[0] + 1, from[1]]];
   }
   */
 
   #up(from) {
-    const left = new Vertex(from.x - 1, from.y + 2);
-    const right = new Vertex(from.x + 1, from.y + 2);
+    const left = [from[0] - 1, from[1] + 2];
+    const right = [from[0] + 1, from[1] + 2];
 
     return [left, right];
   }
 
   #down(from) {
-    const left = new Vertex(from.x - 1, from.y - 2);
-    const right = new Vertex(from.x + 1, from.y - 2);
+    const left = [from[0] - 1, from[1] - 2];
+    const right = [from[0] + 1, from[1] - 2];
 
     return [left, right];
   }
 
   #left(from) {
-    const up = new Vertex(from.x - 2, from.y + 1);
-    const down = new Vertex(from.x - 2, from.y - 1);
+    const up = [from[0] - 2, from[1] + 1];
+    const down = [from[0] - 2, from[1] - 1];
 
     return [up, down];
   }
 
   #right(from) {
-    const up = new Vertex(from.x + 2, from.y + 1);
-    const down = new Vertex(from.x + 2, from.y - 1);
+    const up = [from[0] + 2, from[1] + 1];
+    const down = [from[0] + 2, from[1] - 1];
 
     return [up, down];
   }
@@ -173,15 +167,20 @@ function knightMoves(start, end) {
     //Won't revisit positions the knight already visited.
     if (knight.isVisited(visit)) continue;
 
-    console.log(loopCount);
-
     //Find next possible positions.
     nextSteps = knight.moves(visit);
-    let stringifiedSteps = nextSteps.map((step) => step.toString);
+
+    let stringifiedSteps = nextSteps.map((step) => Vertex.toString(step));
 
     //If end is found, exit loop.
-    if (stringifiedSteps.includes(end.toString)) {
+    if (stringifiedSteps.includes(Vertex.toString(end))) {
       console.log("found goal: ", end);
+      //Out of loop, build shortest path by tracing from end back to start.
+      console.log("Loop Count: ", loopCount, knight.adjacencyList);
+      console.log(
+        "Number of Lists: ",
+        Object.keys(knight.adjacencyList).length,
+      );
       break;
     }
     //Push positions to visit later into queue.
@@ -190,20 +189,22 @@ function knightMoves(start, end) {
     loopCount++;
   }
 
-  //Out of loop, build shortest path by tracing from end back to start.
-  console.log(knight.adjacencyList);
   //Initialize path.
   let path = [visit, end];
 
   path = knight.tracePathToStart(path, start);
+
+  console.log(
+    `You made it in ${path.length - 1} moves! Here's your path:`,
+    path,
+  );
   return path;
 }
 
-const start = new Vertex(0, 0);
-const end = new Vertex(7, 7);
+const start = [1, 6];
+const end = [4, 1];
 
 const shortestPath = knightMoves(start, end);
-console.log(shortestPath);
 
 //console.log(knight.adjacencyList);
 
