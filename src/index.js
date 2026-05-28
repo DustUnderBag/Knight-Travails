@@ -79,43 +79,6 @@ class Knight {
     return this.adjacencyList.hasList(pos);
   }
 
-  //BFS used, branch into all next possible positions, until one of the paths reaches end.
-  tracePath(start, end) {
-    console.log("Tracing Path in progress: ");
-    const pathsQueue = [[start]];
-
-    let counter = 0;
-    while (pathsQueue.length > 0) {
-      let visitingPath = pathsQueue.shift();
-      let lastPosition = visitingPath.at(-1);
-
-      let allNextPositions = this.adjacencyList[lastPosition.toString];
-
-      //console.log(`At ${counter}th iteration, visiting path `, visitingPath);
-      //console.log("Next positions of ", lastPosition.toString, "is ", allNextPositions);
-
-      for (let nextPosition of allNextPositions) {
-        let newPath = visitingPath.slice();
-
-        if (!vertIsInPath(nextPosition, visitingPath)) {
-          newPath.push(nextPosition);
-          pathsQueue.push(newPath);
-        }
-
-        if (nextPosition.toString === end.toString) {
-          //console.log("Paths Queue: ", pathsQueue);
-          console.log(`Path tracing done, took ${counter} iterations.`);
-          return newPath;
-        }
-      }
-
-      counter++;
-    }
-
-    //Return null, if it searches all possible paths and couldn't find solution.
-    return null;
-  }
-
   #isWithinBoard(pos) {
     const boardSize = 8;
     if (pos.x < 0 || pos.y < 0) return false;
@@ -172,17 +135,13 @@ class Knight {
 }
 
 function vertIsInPath(targetVert, path) {
-  return path.some((vertex) => {
-    if (vertex.toString === targetVert.toString) {
-      //console.log(targetVert.toString, " is in ", path);
-      return true;
-    } else {
-      return false;
-    }
-  });
+  return path.some((vertex) => vertex.toString === targetVert.toString);
 }
 
 function knightMoves(start, end) {
+  start = new Vertex(start[0], start[1]);
+  end = new Vertex(end[0], end[1]);
+
   const knight = new Knight();
 
   //queue of positions for knight to visit and explore reachable paths.
@@ -234,8 +193,8 @@ function knightMoves(start, end) {
   return null;
 }
 
-const start = new Vertex(0, 0);
-const end = new Vertex(7, 7);
+const start = [0, 0];
+const end = [7, 7];
 
 const shortestPath = knightMoves(start, end);
 
