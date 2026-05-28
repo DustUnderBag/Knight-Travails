@@ -186,53 +186,58 @@ function knightMoves(start, end) {
   const knight = new Knight();
 
   //queue of positions for knight to visit and explore reachable paths.
-  let queue = [start];
-  let visit;
-  let nextSteps;
+  const pathsQueue = [[start]];
 
   let loopCount = 0;
-  while (queue.length !== 0) {
-    //console.log("loopCount: ", loopCount, queue);
-    //position to visit, then remove it from the queue.
-    visit = queue.shift();
+  let allNextPositions;
 
-    //Won't revisit positions the knight already visited.
-    if (knight.isVisited(visit)) continue;
+  while (pathsQueue.length > 0) {
+    let visitingPath = pathsQueue.shift();
+    let lastPosition = visitingPath.at(-1);
 
-    //Find next possible positions.
-    nextSteps = knight.moves(visit);
-    let stringifiedSteps = nextSteps.map((step) => step.toString);
-
-    //If end is found, exit loop.
-    if (stringifiedSteps.includes(end.toString)) {
-      console.log(
-        `Iterations: ${loopCount}, Number of visits: ${Object.entries(knight.adjacencyList).length}`,
-      );
-      console.log("found goal: ", end);
-      break;
+    //Won't compute next positions if position is already visited,
+    //instead simply retrieve computed next positions from the adjList.
+    if (knight.isVisited(lastPosition)) {
+      //Find next possible positions.
+      allNextPositions = knight.adjacencyList[lastPosition.toString];
+    } else {
+      allNextPositions = knight.moves(lastPosition);
     }
-    //Push positions to visit later into queue.
-    queue = queue.concat(nextSteps);
+
+    for (let nextPosition of allNextPositions) {
+      let newPath = visitingPath.slice();
+
+      //Check whether this next position already exists in this path,
+      //wouldn't further explore down this path to avoid infinite iterations.
+      if (!vertIsInPath(nextPosition, visitingPath)) {
+        newPath.push(nextPosition);
+        pathsQueue.push(newPath);
+      }
+
+      //Found the end position, return this newly explored path.
+      if (nextPosition.toString === end.toString) {
+        const resultPath = newPath.map((vert) => vert.pos);
+
+        console.log(`Path tracing done, took ${loopCount} iterations.`);
+        console.log(
+          `You made it in ${resultPath.length - 1} moves! Here's your path: `,
+          resultPath,
+        );
+        return resultPath;
+      }
+    }
 
     loopCount++;
   }
 
-  //Out of loop, build shortest path by tracing from end back to start.
-  //console.log(knight.adjacencyList);
-  //Initialize path.
-  let path = [visit, end];
-
-  path = knight.tracePath(start, end);
-  return path;
+  //Return null, if it searches all possible paths and couldn't find solution.
+  return null;
 }
 
-const start = new Vertex(1, 1);
-const end = new Vertex(5, 7);
+const start = new Vertex(0, 0);
+const end = new Vertex(7, 7);
 
 const shortestPath = knightMoves(start, end);
-console.log(shortestPath);
-
-//console.log(knight.adjacencyList);
 
 /*
 Rules
