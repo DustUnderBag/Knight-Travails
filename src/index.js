@@ -12,17 +12,6 @@ class Vertex {
     //get position in form of an array.
     return [this.x, this.y];
   }
-
-  static stringToVertex(string) {
-    //convert string "[0, 2]" into a vertex object.
-    string = string.replace("[", "");
-    string = string.replace("]", "");
-    string = string.split(", ");
-
-    const [x, y] = string;
-
-    return new Vertex(parseInt(x), parseInt(y));
-  }
 }
 
 class AdjacencyList {
@@ -87,24 +76,6 @@ class Knight {
     return true;
   }
 
-  /*
-  #up(from) {
-    return [new Vertex(from.x, from.y + 1)];
-  }
-
-  #down(from) {
-    return [new Vertex(from.x, from.y - 1)];
-  }
-
-  #left(from) {
-    return [new Vertex(from.x - 1, from.y)];
-  }
-
-  #right(from) {
-    return [new Vertex(from.x + 1, from.y)];
-  }
-  */
-
   #up(from) {
     const left = new Vertex(from.x - 1, from.y + 2);
     const right = new Vertex(from.x + 1, from.y + 2);
@@ -147,7 +118,9 @@ export function knightMoves(start, end) {
   //queue of positions for knight to visit and explore reachable paths.
   const pathsQueue = [[start]];
 
+  //To evaluate performance of algorithm
   let loopCount = 0;
+
   let allNextPositions;
 
   while (pathsQueue.length > 0) {
@@ -166,8 +139,6 @@ export function knightMoves(start, end) {
     for (let nextPosition of allNextPositions) {
       let newPath = visitingPath.slice();
 
-      //Check whether this next position already exists in this path,
-      //wouldn't further explore down this path to avoid infinite iterations.
       if (!vertIsInPath(nextPosition, visitingPath)) {
         newPath.push(nextPosition);
         pathsQueue.push(newPath);
@@ -192,82 +163,3 @@ export function knightMoves(start, end) {
   //Return null, if it searches all possible paths and couldn't find solution.
   return null;
 }
-
-/*
-Rules
-- Knight either moves one step forward, then two step to the side, or...
-- moves two steps forward, then one step to the side.
-- Can face any direction.
-
-
-－ Don't go beyond the board.
-
-//Example
-Generate a adjacency matrix for each path, to keep track of visited position.
-
-Goal: from [0,0] to [3,3]
-Paths:
-path up1: [0,0] -> [1,2] -> [2,4]
-                         -> [0,4]
-                         -> [2,0]
-                         -> [0,0]
-                         -> [3,3]
-                         -> [3,1]
-                         -> [-1, 3]
-                         -> [-1, 1]
-
-path up2: [0,0] -> [2,1] -> [3,3]
-                         -> [1,3]
-                         -> [3,-1]
-                         -> [2,-1]
-                         -> [4,2]
-                         -> [4,-1]
-                         -> [0,2]
-                         -> [0,0]
-
-During exploring next step, if it reaches destination already, stop current path exploring,
-move on to the next path.
-
-After exploring all possible next steps, look for completed path.
-if not completed yet, remove repeated positions, to avoid loop.
-
-
-Pseudocode
-- `knightMoves()` is given a start & end pos. e.g. [0,0], [3,3]
-- nextSteps = [], meant to hold all possible next moves, generally, it contains up to 8 possible ways.
-- up:[0 + 1, 0 + 2] & [0 - 1, 0 + 2] => [1, 2] & [-1, 2]
-- down: [0 + 1, 0 - 2] & [0 - 1, 0 - 2] => [1, -2] & [-1, -2]
-- left: [0 - 2, 0 + 1] & [0 - 2, 0 - 1] => [-2, 1] & [-2, -1]
-- right: [0 + 2, 0 + 1] & [0 + 2, 0 - 1] => [2, 1] & [2, -1];
-
-Within a single path, it won't visit the visited position, to avoid infinite series.
-    
-
-
-
-- Run a validator func to filter out position that is out of chess board range.
-- x & y cannot be less than 0, and cannot be greater than board size.
-
-nextSteps = [[1,2], [2,1]]
-edges = [[0,0], []]
-
-//Returns array of edges, by connecting the given starting point to each of possible steps.
-connectVerts(start, steps) {
-    const edges = [];
-    for(step of steps) {
-        let edge = [start, steps]
-        edges.push(edge);
-    }
-    return edges;
-}
-
-- To store these visited paths, store them inside a graph as edge, adjacency matrix will be used for speed.
-- 
-
-
-const shortestPath = knightMoves([0, 0], [3,3]);
-
-console.log(shortestPath);
-
-
-*/
