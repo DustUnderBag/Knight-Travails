@@ -79,26 +79,41 @@ class Knight {
     return this.adjacencyList.hasList(pos);
   }
 
-  //recursively path tracing from end to start.
-  tracePathToStart(path, start) {
-    if (path[0].toString === start.toString) return path;
+  //BFS used, branch into all next possible positions, until one of the paths reaches end.
+  tracePath(start, end) {
+    console.log("Tracing Path in progress: ");
+    const pathsQueue = [[start]];
 
-    const currPos = path[0];
+    let counter = 0;
+    while (pathsQueue.length > 0) {
+      let visitingPath = pathsQueue.shift();
+      let lastPosition = visitingPath.at(-1);
 
-    const lists = this.adjacencyList;
+      let allNextPositions = this.adjacencyList[lastPosition.toString];
 
-    for (let list in lists) {
-      //Stringify vertices for easier searching.
-      const stringifiedSteps = lists[list].map((pos) => pos.toString);
+      //console.log(`At ${counter}th iteration, visiting path `, visitingPath);
+      //console.log("Next positions of ", lastPosition.toString, "is ", allNextPositions);
 
-      //Find the parent vertex which links to current position.
-      if (stringifiedSteps.includes(currPos.toString)) {
-        let vert = Vertex.stringToVertex(list);
-        //console.log(currPos.toString, "'s parents are ", vert);
-        path = [vert].concat(path);
-        return this.tracePathToStart(path, start);
+      for (let nextPosition of allNextPositions) {
+        let newPath = visitingPath.slice();
+
+        if (!vertIsInPath(nextPosition, visitingPath)) {
+          newPath.push(nextPosition);
+          pathsQueue.push(newPath);
+        }
+
+        if (nextPosition.toString === end.toString) {
+          //console.log("Paths Queue: ", pathsQueue);
+          console.log(`Path tracing done, took ${counter} iterations.`);
+          return newPath;
+        }
       }
+
+      counter++;
     }
+
+    //Return null, if it searches all possible paths and couldn't find solution.
+    return null;
   }
 
   #isWithinBoard(pos) {
@@ -156,6 +171,17 @@ class Knight {
   }
 }
 
+function vertIsInPath(targetVert, path) {
+  return path.some((vertex) => {
+    if (vertex.toString === targetVert.toString) {
+      //console.log(targetVert.toString, " is in ", path);
+      return true;
+    } else {
+      return false;
+    }
+  });
+}
+
 function knightMoves(start, end) {
   const knight = new Knight();
 
@@ -173,14 +199,15 @@ function knightMoves(start, end) {
     //Won't revisit positions the knight already visited.
     if (knight.isVisited(visit)) continue;
 
-    console.log(loopCount);
-
     //Find next possible positions.
     nextSteps = knight.moves(visit);
     let stringifiedSteps = nextSteps.map((step) => step.toString);
 
     //If end is found, exit loop.
     if (stringifiedSteps.includes(end.toString)) {
+      console.log(
+        `Iterations: ${loopCount}, Number of visits: ${Object.entries(knight.adjacencyList).length}`,
+      );
       console.log("found goal: ", end);
       break;
     }
@@ -191,16 +218,16 @@ function knightMoves(start, end) {
   }
 
   //Out of loop, build shortest path by tracing from end back to start.
-  console.log(knight.adjacencyList);
+  //console.log(knight.adjacencyList);
   //Initialize path.
   let path = [visit, end];
 
-  path = knight.tracePathToStart(path, start);
+  path = knight.tracePath(start, end);
   return path;
 }
 
-const start = new Vertex(0, 0);
-const end = new Vertex(7, 7);
+const start = new Vertex(1, 1);
+const end = new Vertex(5, 7);
 
 const shortestPath = knightMoves(start, end);
 console.log(shortestPath);
