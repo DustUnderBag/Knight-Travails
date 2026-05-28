@@ -138,7 +138,7 @@ function vertIsInPath(targetVert, path) {
   return path.some((vertex) => vertex.toString === targetVert.toString);
 }
 
-function knightMoves(start, end) {
+export function knightMoves(start, end) {
   start = new Vertex(start[0], start[1]);
   end = new Vertex(end[0], end[1]);
 
@@ -192,11 +192,6 @@ function knightMoves(start, end) {
   //Return null, if it searches all possible paths and couldn't find solution.
   return null;
 }
-
-const start = [0, 0];
-const end = [7, 7];
-
-const shortestPath = knightMoves(start, end);
 
 /*
 Rules
