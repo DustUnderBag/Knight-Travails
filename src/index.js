@@ -73,26 +73,36 @@ class Knight {
   }
 
   //recursively path tracing from end to start.
-  tracePathToStart(path, start) {
-    console.log("Path tracing: ", path);
-    if (Vertex.toString(path[0]) === Vertex.toString(start)) return path;
+  computeShortestPath(start, end, adj) {
+    const paths = [];
+    paths.push([start]);
 
-    const currPos = path[0];
+    console.log("Paths: ", paths);
 
-    const lists = this.adjacencyList;
+    let counter = 0;
+    while (paths.length < 5) {
+      console.log(counter, paths);
+      let firstPath = paths.shift();
 
-    for (let list in lists) {
-      //Stringify vertices for easier searching.
-      const stringifiedSteps = lists[list].map((pos) => Vertex.toString(pos));
+      let lastPosition = firstPath.at(-1);
+      console.log("Last Position: ", Vertex.toString(lastPosition));
 
-      //Find the parent vertex which links to current position.
-      if (stringifiedSteps.includes(Vertex.toString(currPos))) {
-        let vert = Vertex.stringToVertex(list);
-        //console.log(currPos.toString, "'s parents are ", vert);
-        path = [vert].concat(path);
-        return this.tracePathToStart(path, start);
+      let nextPositions = adj[Vertex.toString(lastPosition)];
+      console.log("Next Pos: ", nextPositions);
+
+      for (let position of nextPositions) {
+        //Clone the first path.
+        let newPath = firstPath.slice();
+
+        if (newPath.includes(Vertex.toString(position))) {
+          newPath.push(position);
+          paths.push(newPath);
+        }
       }
+
+      counter++;
     }
+    return null;
   }
 
   #isWithinBoard(pos) {
@@ -174,13 +184,13 @@ function knightMoves(start, end) {
 
     //If end is found, exit loop.
     if (stringifiedSteps.includes(Vertex.toString(end))) {
-      console.log("found goal: ", end);
       //Out of loop, build shortest path by tracing from end back to start.
-      console.log("Loop Count: ", loopCount, knight.adjacencyList);
+      console.log(knight.adjacencyList);
       console.log(
         "Number of Lists: ",
         Object.keys(knight.adjacencyList).length,
       );
+      console.log("found goal: ", end, "Loop Count: ", loopCount);
       break;
     }
     //Push positions to visit later into queue.
@@ -190,9 +200,9 @@ function knightMoves(start, end) {
   }
 
   //Initialize path.
-  let path = [visit, end];
+  //let path = [visit, end];
 
-  path = knight.tracePathToStart(path, start);
+  path = knight.computeShortestPath(start, end, knight.adjacencyList);
 
   console.log(
     `You made it in ${path.length - 1} moves! Here's your path:`,
